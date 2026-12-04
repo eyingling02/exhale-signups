@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KINDS={lift:['Lift','strength training'],pose:['Pose','yoga and breath'],book:['Book','private sessions'],host:['Host','gatherings'],love:['Love','community'],make:['Make','creative workshops']};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ss={get(k){try{return sessionStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}}};
-let lists=[],signups=[],mine=ls.get('eweMine',[]),me=ls.get('eweMe',{}),key=ss.get('eweKey'),admin=false,preview=false,openForm=null,editing=null,armed=null,busy=false,loaded=false;
+let feedback=[],lists=[],signups=[],mine=ls.get('eweMine',[]),me=ls.get('eweMe',{}),key=ss.get('eweKey'),admin=false,preview=false,openForm=null,editing=null,armed=null,busy=false,loaded=false;
 const owner=()=>admin&&!preview;
 const status=t=>{$('#status').textContent=t||''};
 
@@ -17,7 +17,7 @@ async function api(method,body){
 async function load(){
   try{
     const j=admin?await api('GET',{action:'admin',key}):await api('GET',{action:'public'});
-    lists=j.lists||[];signups=j.signups||[];loaded=true;
+    lists=j.lists||[];signups=j.signups||[];feedback=j.feedback||[];loaded=true;fbTopics();renderFeedback();
     const ids=new Set(signups.map(s=>s.id));mine=mine.filter(m=>ids.has(m.id));ls.set('eweMine',mine);
     status('');render();
   }catch(e){
@@ -117,9 +117,20 @@ $('#listForm').addEventListener('submit',ev=>{ev.preventDefault();
   const list={id:editing||'',title:$('#fTitle').value.trim(),kind:$('#fKind').value,when:$('#fWhen').value.trim(),where:$('#fWhere').value.trim(),spots:$('#fSpots').value,blurb:$('#fBlurb').value.trim()};
   if(!list.title)return;act(async()=>{await api('POST',{action:'saveList',key,list});resetForm();$('#lists').scrollIntoView({behavior:'smooth'})})});
 
+/* Anonymous feedback */
+function fbTopics(){const s=$('#fbAbout'),cur=s.value,opts=['General','Erica\'s coaching','The sign-up page'].concat(lists.filter(l=>l.open).map(l=>l.title));
+  s.innerHTML=opts.map(o=>`<option>${esc(o)}</option>`).join('');if(opts.includes(cur))s.value=cur}
+function renderFeedback(){const box=$('#fbList');if(!box)return;
+  box.innerHTML=feedback.length?feedback.map(f=>`<li><small>${esc(new Date(f.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))} · ${esc(f.about)}</small><p>${esc(f.text)}</p></li>`).join(''):'<li class="empty">No feedback yet.</li>'}
+$('#fbForm').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,btn=f.querySelector('button'),msg=$('#fbMsg');
+  const text=f.text.value.trim();if(text.length<3){msg.textContent='Please write a little more.';return}
+  btn.disabled=true;msg.textContent='Sending…';
+  try{await api('POST',{action:'feedback',about:f.about.value,text,website:f.website.value});f.reset();fbTopics();msg.textContent='Thank you. Your feedback was sent anonymously.'}
+  catch(e){msg.textContent='That did not send. Please try again.'}finally{btn.disabled=false}});
+
 /* Erica's login: open the page with #erica at the end of the address */
 function showAdmin(){
-  const on=admin;$('#tools').hidden=!owner();$('#asClient').hidden=!on;$('#logout').hidden=!on;$('#banner').hidden=!(on&&preview);
+  const on=admin;$('#fbAdmin').hidden=!owner();$('#tools').hidden=!owner();$('#asClient').hidden=!on;$('#logout').hidden=!on;$('#banner').hidden=!(on&&preview);
   $('#login').hidden=on||location.hash!=='#erica';
 }
 $('#loginForm').addEventListener('submit',ev=>{ev.preventDefault();key=$('#pass').value;admin=true;ss.set('eweKey',key);showAdmin();load().then(()=>{if(admin)status('')})});

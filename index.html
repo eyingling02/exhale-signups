@@ -52,7 +52,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <nav class="nav"><div class="wrap">
   <span class="brand"><span class="ic ic-book" style="width:36px;height:36px" aria-hidden="true"></span>Exhale with Erica</span>
-  <span class="navr"><button class="btn ghost sm" id="asClient" hidden>See it as a client</button><button class="btn ghost sm" id="logout" hidden>Sign out</button><a class="home" href="https://exhalewitherica.youniq.com/">Main site</a></span>
+  <span class="navr"><button class="btn ghost sm" id="asClient" hidden>See it as a client</button><button class="btn ghost sm" id="logout" hidden>Sign out</button><a class="home" href="#feedback">Feedback</a><a class="home" href="https://exhalewitherica.youniq.com/">Main site</a></span>
 </div><div class="banner" id="banner" hidden>You are previewing the client view. Clients see initials only and cannot add other people, edit or copy.</div></nav>
 
 <style>
@@ -137,6 +137,33 @@ label.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--
 .tools .full{grid-column:1/-1}
 .tools .btn{background:var(--ink);color:var(--paper)}
 </style>
+<style>
+.fb{background:var(--rose-w);padding:clamp(36px,5vw,64px) 0;border-top:1px solid var(--line)}
+.fbw{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.fb .ic-love{width:76px;height:76px;filter:drop-shadow(0 6px 12px rgba(42,39,35,.12))}
+.fb .eyebrow{color:var(--rose);margin-top:14px}.fb h2{font-size:clamp(32px,4vw,46px);margin:10px 0 10px}
+.fb p.lead{color:var(--soft);margin:0;max-width:30em}
+.fb form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.fb textarea{min-height:150px}.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fbMsg{margin:0;font-size:14px;color:var(--rose);font-weight:600;min-height:1.2em}
+#fbAdmin{margin-top:28px}#fbAdmin h3{font-size:30px;margin:0 0 12px}
+#fbList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#fbList li{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 16px}#fbList small{color:var(--faint);font-size:12.5px}#fbList p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.fbw{grid-template-columns:1fr}}
+</style>
+<section class="fb" id="feedback"><div class="wrap fbw">
+  <div><span class="ic ic-love" role="img" aria-label="Love"></span>
+    <p class="eyebrow">Love · anonymous feedback</p><h2>Tell Erica anything.</h2>
+    <p class="lead">What's working, what isn't, what you'd love to see next. This form doesn't ask for your name, email or phone, and none are saved.</p></div>
+  <form id="fbForm">
+    <label>What's it about?<select id="fbAbout" name="about"><option>General</option></select></label>
+    <label>Your feedback<textarea name="text" required maxlength="1500" placeholder="Share as much or as little as you like…"></textarea></label>
+    <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="row"><button class="btn" type="submit">Send anonymously</button></div>
+    <p id="fbMsg" role="status"></p>
+  </form>
+</div></section>
+
 <section class="tools" id="tools" hidden><div class="wrap">
   <p class="eyebrow">Only you see this · Erica's tools</p>
   <h2 id="formTitle">Open a new list.</h2>
@@ -150,6 +177,7 @@ label.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--
     <label class="full">A line about it<textarea id="fBlurb" maxlength="600" placeholder="What to bring, who it's for…"></textarea></label>
     <div class="row full"><button class="btn" type="submit" id="fSave">Post the list</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancel edit</button></div>
   </form>
+  <div id="fbAdmin" hidden><h3>Anonymous feedback.</h3><ol id="fbList"></ol></div>
 </div></section>
 
 <style>
@@ -162,7 +190,7 @@ footer a{color:var(--soft)}
   <span>Questions? exhalewitherica@gmail.com</span>
 </div></footer>
 
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

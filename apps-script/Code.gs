@@ -50,6 +50,12 @@ function sheet_(name) {
   if (name === 'Signups' && sh.getRange(1, 12).getValue() === '') sh.getRange(1, 12).setValue('location');
   return sh;
 }
+function feedbackSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let fb = ss.getSheetByName('Feedback');
+  if (!fb) { fb = ss.insertSheet('Feedback'); fb.appendRow(['received', 'about', 'feedback']); fb.setFrozenRows(1); fb.setColumnWidth(3, 600); }
+  return fb;
+}
 function readAll_(name, cols) {
   const sh = sheet_(name), n = sh.getLastRow();
   if (n < 2) return [];
@@ -82,7 +88,13 @@ function doGet(e) {
     if (admin) Object.assign(base, { first: s.first, last: s.last, email: s.email, phone: String(s.phone), deposit: bool_(s.deposit), note: s.note, textOk: bool_(s.textOk), location: s.location });
     return base;
   });
-  return out_({ ok: true, lists: lists, signups: signups });
+  const res = { ok: true, lists: lists, signups: signups };
+  if (admin) {
+    const fb = feedbackSheet_(), n = fb.getLastRow();
+    res.feedback = n < 2 ? [] : fb.getRange(2, 1, n - 1, 3).getValues().map(r => ({
+      at: r[0] instanceof Date ? r[0].getTime() : 0, about: String(r[1]), text: String(r[2]) })).reverse().slice(0, 100);
+  }
+  return out_(res);
 }
 
 /* ---------- write ---------- */
@@ -92,6 +104,14 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (b.action === 'feedback') {
+      // anonymous: no name, email, phone or device details are stored
+      if (b.website) return out_({ ok: true });
+      const text = clean_(b.text, 1500);
+      if (text.length < 3) return out_({ ok: false, error: 'Please write a little more.' });
+      feedbackSheet_().appendRow([new Date(), clean_(b.about, 80) || 'General', text]);
+      return out_({ ok: true });
+    }
     const su = sheet_('Signups'), ls = sheet_('Lists');
     const lists = readAll_('Lists', LIST_COLS);
 
