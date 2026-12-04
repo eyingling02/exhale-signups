@@ -1,2 +1,2 @@
-// Paste your Google Apps Script web app URL between the quotes (see README).
-window.EWE_CONFIG = { API_URL: 'PASTE_YOUR_WEB_APP_URL_HERE' };
+// Google Apps Script web app URL for the sign-up sheet (see README).
+window.EWE_CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycby7tLMP5I5DcIvWjvr6CtUSFA3nR1BXkdUFtYG0XsxlWhsxFTE5ur7FXd37DKhffjUh/exec' };
