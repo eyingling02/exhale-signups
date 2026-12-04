@@ -29,14 +29,17 @@ async function load(){
 }
 const people=lid=>signups.filter(s=>s.listId===lid).sort((a,b)=>a.at-b.at);
 const myEntry=lid=>mine.find(m=>m.listId===lid);
+// A list whose Where names several places, like "Eden Fitness, Tantara or Glow", lets people pick one
+const choices=l=>{const w=String(l.where||'');if(!/\s+or\s+/i.test(w))return[];return w.split(/\s+or\s+/i).flatMap(x=>x.split(/\s*,\s*/)).map(x=>x.trim()).filter(Boolean)};
 
 function joinForm(lid,full,forAdmin){
-  const c=forAdmin?{}:me;
+  const c=forAdmin?{}:me,ch=choices(lists.find(x=>x.id===lid)||{});
   return `<form class="join" data-${forAdmin?'addname':'join'}="${esc(lid)}">
     <div class="two"><label>First name<input name="first" required maxlength="40" autocomplete="${forAdmin?'off':'given-name'}" value="${esc(c.first)}"></label>
     <label>Last name<input name="last" required maxlength="40" autocomplete="${forAdmin?'off':'family-name'}" value="${esc(c.last)}"></label></div>
     <label>Email<input name="email" type="email" ${forAdmin?'':'required'} maxlength="80" autocomplete="${forAdmin?'off':'email'}" value="${esc(c.email)}"></label>
     <label>Phone<input name="phone" type="tel" ${forAdmin?'':'required'} maxlength="25" autocomplete="${forAdmin?'off':'tel'}" value="${esc(c.phone)}"></label>
+    ${ch.length?`<label>Where would you like to train?<select name="location" ${forAdmin?'':'required'}><option value="">Choose a location</option>${ch.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}
     <label class="chk"><input type="checkbox" name="deposit"> ${forAdmin?'Deposit paid':"I've paid my deposit"}</label>
     <label class="chk"><input type="checkbox" name="texts"> ${forAdmin?'OK to text updates':'Text me updates about this list'}</label>
     <label>${forAdmin?'Note (optional)':'Anything Erica should know? (optional)'}<input name="note" maxlength="120"></label>
@@ -57,7 +60,7 @@ function render(){
     if(!n)names=`<p class="empty">No names yet. Be the first.</p>`;
     else if(owner())names=`<ol class="roster">${ps.map((p,i)=>`<li class="${spots&&i>=spots?'wait':''}">
         <span class="who"><b>${i+1}. ${esc([p.first,p.last].join(' '))}</b>${wl(i)}
-        <small>${esc(p.email||'')}${p.email&&p.phone?' · ':''}${esc(p.phone||'')}</small>${p.note?`<small class="nt">“${esc(p.note)}”</small>`:''}
+        <small>${esc(p.email||'')}${p.email&&p.phone?' · ':''}${esc(p.phone||'')}</small>${p.location?`<small class="loc">Location: ${esc(p.location)}</small>`:''}${p.note?`<small class="nt">“${esc(p.note)}”</small>`:''}
         <small class="tx">${p.textOk&&p.phone?`OK to text · <a href="${esc(smsLink(p,l))}">Text ${esc(p.first)}</a>`:'No texts'}</small></span>
         <label class="chk dep"><input type="checkbox" data-dep="${esc(p.id)}" ${p.deposit?'checked':''}> Deposit paid</label>
         <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.first)}">×</button></li>`).join('')}</ol>`;
@@ -80,7 +83,7 @@ function render(){
 }
 
 async function act(fn,msg){if(busy)return;busy=true;document.body.classList.add('busy');try{await fn();await load()}catch(e){status(e.message&&e.message.length<120&&e.message!=='passcode'?e.message:(msg||'That did not save. Please try again.'));console.error(e)}finally{busy=false;document.body.classList.remove('busy')}}
-const readForm=f=>({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),deposit:f.deposit.checked,texts:f.texts.checked,note:f.note.value.trim()});
+const readForm=f=>({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),deposit:f.deposit.checked,texts:f.texts.checked,location:f.location?f.location.value:'',note:f.note.value.trim()});
 const smsLink=(p,l)=>{const n=String(p.phone||'').replace(/[^\d+]/g,'');return 'sms:'+n+'?&body='+encodeURIComponent(`Hi ${p.first}, it's Erica from Exhale with Erica! Quick update about ${l.title}: `)};
 
 $('#lists').addEventListener('click',ev=>{
@@ -91,7 +94,7 @@ $('#lists').addEventListener('click',ev=>{
   else if(d.rm)act(()=>api('POST',{action:'remove',key,id:d.rm}));
   else if(d.add){const card=b.closest('.card'),ex=card.querySelector('[data-addname]');if(ex){ex.remove();return}
     const w=document.createElement('div');w.innerHTML=joinForm(d.add,false,true);b.parentElement.after(w.firstElementChild);card.querySelector('[data-addname] input').focus()}
-  else if(d.copy){const txt=people(d.copy).map((p,i)=>`${i+1}. ${p.first} ${p.last} | ${p.email||''} | ${p.phone||''} | Deposit: ${p.deposit?'yes':'no'} | Texts OK: ${p.textOk?'yes':'no'}${p.note?` | ${p.note}`:''}`).join('\n')||'No names yet';
+  else if(d.copy){const txt=people(d.copy).map((p,i)=>`${i+1}. ${p.first} ${p.last} | ${p.email||''} | ${p.phone||''} | Deposit: ${p.deposit?'yes':'no'} | Texts OK: ${p.textOk?'yes':'no'}${p.location?` | Location: ${p.location}`:''}${p.note?` | ${p.note}`:''}`).join('\n')||'No names yet';
     navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(render,1500)},()=>status('Copy was blocked by the browser.'))}
   else if(d.edit){const l=lists.find(x=>x.id===d.edit);if(!l)return;editing=l.id;
     $('#fTitle').value=l.title||'';$('#fKind').value=KINDS[l.kind]?l.kind:'pose';$('#fWhen').value=l.when||'';$('#fWhere').value=l.where||'';$('#fSpots').value=l.spots||'';$('#fBlurb').value=l.blurb||'';

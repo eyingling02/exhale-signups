@@ -10,7 +10,7 @@
 const ADMIN_PASSCODE = 'change-me';
 
 const LIST_COLS = ['id', 'title', 'kind', 'when', 'where', 'spots', 'blurb', 'open', 'order'];
-const SIGN_COLS = ['id', 'listId', 'first', 'last', 'email', 'phone', 'deposit', 'note', 'createdAt', 'token', 'textOk'];
+const SIGN_COLS = ['id', 'listId', 'first', 'last', 'email', 'phone', 'deposit', 'note', 'createdAt', 'token', 'textOk', 'location'];
 const KINDS = ['lift', 'pose', 'book', 'host', 'love', 'make'];
 
 function setup() {
@@ -47,6 +47,7 @@ function setup() {
 function sheet_(name) {
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
   if (name === 'Signups' && sh.getRange(1, 11).getValue() === '') sh.getRange(1, 11).setValue('textOk');
+  if (name === 'Signups' && sh.getRange(1, 12).getValue() === '') sh.getRange(1, 12).setValue('location');
   return sh;
 }
 function readAll_(name, cols) {
@@ -78,7 +79,7 @@ function doGet(e) {
   const signups = readAll_('Signups', SIGN_COLS).map(s => {
     const at = s.createdAt instanceof Date ? s.createdAt.getTime() : Number(s.createdAt) || 0;
     const base = { id: String(s.id), listId: String(s.listId), initials: initials_(s.first, s.last), at: at };
-    if (admin) Object.assign(base, { first: s.first, last: s.last, email: s.email, phone: String(s.phone), deposit: bool_(s.deposit), note: s.note, textOk: bool_(s.textOk) });
+    if (admin) Object.assign(base, { first: s.first, last: s.last, email: s.email, phone: String(s.phone), deposit: bool_(s.deposit), note: s.note, textOk: bool_(s.textOk), location: s.location });
     return base;
   });
   return out_({ ok: true, lists: lists, signups: signups });
@@ -104,7 +105,7 @@ function doPost(e) {
         return out_({ ok: false, error: 'Please add a valid email and phone number.' });
       const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const token = Utilities.getUuid();
-      su.appendRow([id, String(l.id), first, last, email, "'" + phone, !!b.deposit, clean_(b.note, 120), new Date(), token, !!b.texts]);
+      su.appendRow([id, String(l.id), first, last, email, "'" + phone, !!b.deposit, clean_(b.note, 120), new Date(), token, !!b.texts, clean_(b.location, 80)]);
       const r = su.getLastRow();
       su.getRange(r, 7).insertCheckboxes().setValue(!!b.deposit);
       su.getRange(r, 11).insertCheckboxes().setValue(!!b.texts);
