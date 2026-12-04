@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Exhale with Erica · sign-up portal backend
  * Lives in Erica's Google Sheet (Extensions > Apps Script). Not part of the public website.
