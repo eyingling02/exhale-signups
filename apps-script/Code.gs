@@ -133,7 +133,7 @@ function doPost(e) {
     if (b.action === 'saveList') {
       const d = b.list || {};
       const row = [clean_(d.title, 80), KINDS.indexOf(d.kind) >= 0 ? d.kind : 'pose', clean_(d.when, 60), clean_(d.where, 80),
-        Math.max(0, parseInt(d.spots, 10) || 0), clean_(d.blurb, 280)];
+        Math.max(0, parseInt(d.spots, 10) || 0), clean_(d.blurb, 600)];
       if (!row[0]) return out_({ ok: false, error: 'Add a title.' });
       const l = d.id && lists.find(x => String(x.id) === String(d.id));
       if (l) ls.getRange(l._row, 2, 1, 6).setValues([row]);
