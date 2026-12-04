@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhale with Erica · Sign-ups</title>
+<meta name="description" content="Put your name down for classes, privates and gatherings with Erica in San Francisco.">
+<link rel="icon" href="icons/book.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, personal, welcoming; short headings that end in periods
+   IDEA the clipboard sign-up sheet by the studio door, in Erica's brand
+   PICTURE the open lists themselves, with her round badges as markers
+   COLOUR AND TYPE paper #FDFBF6, ink #2A2723, sage/butter/lavender/rose washes; Italiana + Figtree
+   LAYOUT slim nav, modest title, cards of lists, Erica's tools when she is signed in */
+:root{color-scheme:light dark;
+--paper:light-dark(#FDFBF6,#1C1A17);--card:light-dark(#FFFFFF,#262420);--ink:light-dark(#2A2723,#F3EEE4);--soft:light-dark(#5C574E,#C9C2B5);--faint:light-dark(#948F84,#8E887C);--line:light-dark(#E9E3D6,#3A3631);
+--sage:light-dark(#5E7B4E,#ADCA9C);--sage-w:light-dark(#F0F5EB,#232A1F);--butter:light-dark(#8F7226,#E8C45F);--butter-w:light-dark(#FBF5E2,#2C2718);
+--lav:light-dark(#66558F,#B9A9E0);--lav-w:light-dark(#F2EFF8,#25222E);--rose:light-dark(#A9525E,#E5A6AE);--rose-w:light-dark(#FAF0F1,#2E2224);--peach:light-dark(#A35E33,#F6BB93);--peach-w:light-dark(#FDF1E8,#2E2419);--blue:light-dark(#4E6A93,#A3BBDF);--blue-w:light-dark(#EEF3FA,#1F2530);
+--display:'Italiana','Didot',Georgia,serif;--body:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--shadow:0 16px 44px rgba(42,39,35,.10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:.015em}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 26px;border-radius:100px;border:1px solid transparent;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;letter-spacing:.025em;cursor:pointer;transition:transform .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.sm{min-height:36px;padding:7px 16px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.x:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.ic{display:inline-block;background:center/contain no-repeat;flex:none}
+.ic-book{background-image:url(icons/book.webp)}
+.ic-lift{background-image:url(icons/lift.webp)}
+.ic-pose{background-image:url(icons/pose.webp)}
+.ic-host{background-image:url(icons/host.webp)}
+.ic-love{background-image:url(icons/love.webp)}
+.ic-make{background-image:url(icons/make.webp)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;letter-spacing:.06em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.navr{display:flex;align-items:center;gap:14px}.banner{background:var(--lav-w);color:var(--lav);text-align:center;padding:10px 16px;font-size:14px;font-weight:600}
+.nav a.home{font-size:12.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--soft);text-decoration:none}
+</style>
+<nav class="nav"><div class="wrap">
+  <span class="brand"><span class="ic ic-book" style="width:36px;height:36px" aria-hidden="true"></span>Exhale with Erica</span>
+  <span class="navr"><button class="btn ghost sm" id="asClient" hidden>See it as a client</button><button class="btn ghost sm" id="logout" hidden>Sign out</button><a class="home" href="https://exhalewitherica.youniq.com/">Main site</a></span>
+</div><div class="banner" id="banner" hidden>You are previewing the client view. Clients see initials only and cannot add other people, edit or copy.</div></nav>
+
+<style>
+.hero{padding:clamp(36px,6vw,72px) 0 clamp(20px,3vw,36px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero .eyebrow{color:var(--sage)}
+.hero h1{font-size:clamp(42px,6.4vw,74px);margin:14px 0 16px}
+.hero p.lead{color:var(--soft);font-size:17px;max-width:34em;margin:0}
+.trio{position:relative;width:100%;max-width:320px;aspect-ratio:1;justify-self:end}
+.trio .ic{position:absolute;filter:drop-shadow(0 12px 20px rgba(42,39,35,.14));animation:bob 6s ease-in-out infinite}
+.trio .ic-pose{animation-delay:-2s}.trio .ic-host{animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.trio{max-width:220px;justify-self:start;order:-1}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">Sign-up sheet · San Francisco</p>
+    <h1>Put your name down.</h1>
+    <p class="lead">Classes, small groups and gatherings with Erica. Pick a list, add your name, and Erica will confirm with you personally. Only Erica sees your full name, email and phone. Everyone else sees your initials.</p>
+  </div>
+  <div class="trio" aria-hidden="true">
+    <span class="ic ic-lift" style="left:0;top:4%;width:52%;height:52%"></span>
+    <span class="ic ic-pose" style="right:0;top:22%;width:44%;height:44%"></span>
+    <span class="ic ic-host" style="left:30%;bottom:0;width:40%;height:40%"></span>
+  </div>
+</div></header>
+
+<style>
+.status{margin:0 0 18px;padding:14px 18px;border-radius:16px;background:var(--butter-w);color:var(--soft);font-size:15px}
+.status:empty{display:none}
+body.busy{cursor:progress}body.busy .btn{opacity:.6;pointer-events:none}
+.login{margin:0 0 22px}.login form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:18px;border-radius:20px;background:var(--lav-w)}.login label{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;padding-bottom:56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.top{padding:22px 24px 18px;background:var(--w);display:flex;gap:14px;align-items:flex-start}
+.k-lift{--c:var(--sage);--w:var(--sage-w)}.k-pose{--c:var(--butter);--w:var(--butter-w)}.k-book{--c:var(--blue);--w:var(--blue-w)}.k-host{--c:var(--lav);--w:var(--lav-w)}.k-love{--c:var(--rose);--w:var(--rose-w)}.k-make{--c:var(--peach);--w:var(--peach-w)}
+.badge{width:64px;height:64px;filter:drop-shadow(0 4px 8px rgba(42,39,35,.12))}
+.top .eyebrow{color:var(--c);font-size:11px;letter-spacing:.24em}
+.top h3{font-size:clamp(25px,2.6vw,30px);margin-top:6px}
+.meta{margin:6px 0 0;color:var(--soft);font-size:14.5px}
+.body{padding:18px 24px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+.blurb{margin:0;color:var(--soft);font-size:15px}
+.count{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--soft);white-space:nowrap;gap:10px}
+.count b{font-family:var(--display);font-size:26px;font-weight:400;color:var(--ink);margin-right:4px}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:-6px}.meter i{display:block;height:100%;background:var(--c);border-radius:6px}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.names li{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:100px;background:var(--w);font-size:14px;line-height:1.3}
+.names li.me{outline:1.5px solid var(--c)}.names li.wait{background:transparent;border:1px dashed var(--line);color:var(--soft)}
+.names small{color:var(--faint);font-size:12.5px}.names .n{padding-right:6px}
+.x{border:0;background:none;width:26px;height:26px;border-radius:50%;cursor:pointer;color:var(--faint);font-size:16px;line-height:1}.x:hover{background:var(--line);color:var(--ink)}
+.empty{color:var(--faint);font-size:14px;margin:0;font-style:italic}
+.act{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ok{color:var(--c);font-weight:600;font-size:14.5px}
+.closed{font-size:13.5px;color:var(--faint)}
+form.join{display:grid;gap:10px;padding:16px;border-radius:18px;background:var(--w)}
+label{font-size:13px;font-weight:600;color:var(--soft);display:grid;gap:5px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+label.chk{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--ink);font-weight:500;cursor:pointer}
+label.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--c,#5E7B4E);flex:none}
+.fine{margin:0;font-size:13px;color:var(--faint)}
+.roster{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.roster li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-radius:16px;background:var(--w)}
+.roster li.wait{background:transparent;border:1px dashed var(--line)}
+.who{display:grid;font-size:14.5px;line-height:1.35}.who small{color:var(--soft);font-size:12.5px;overflow-wrap:anywhere}.who .nt{color:var(--faint);font-style:italic}
+.dep{font-size:12.5px!important;white-space:nowrap}
+@media(max-width:420px){.roster li{grid-template-columns:minmax(0,1fr) auto}.roster .dep{grid-column:1;grid-row:2}}
+</style>
+<main class="wrap">
+  <section class="login" id="login" hidden><form id="loginForm"><label>Erica's passcode<input id="pass" type="password" required autocomplete="current-password"></label><button class="btn" type="submit">Open my tools</button></form></section>
+  <p class="status" id="status" role="status">Opening the sign-up sheet…</p>
+  <section class="grid" id="lists" aria-label="Open lists"></section>
+</main>
+
+<style>
+.tools{background:var(--ink);color:var(--paper);padding:clamp(32px,5vw,60px) 0}
+.tools .eyebrow{color:#ADCA9C}.tools h2{font-size:clamp(32px,4vw,46px);margin:10px 0 8px}
+.tools p.lead{color:color-mix(in srgb,var(--paper) 75%,transparent);margin:0 0 22px;max-width:40em}
+.tools form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;background:var(--paper);color:var(--ink);padding:22px;border-radius:24px}
+.tools .full{grid-column:1/-1}
+.tools .btn{background:var(--ink);color:var(--paper)}
+</style>
+<section class="tools" id="tools" hidden><div class="wrap">
+  <p class="eyebrow">Only you see this · Erica's tools</p>
+  <h2 id="formTitle">Open a new list.</h2>
+  <p class="lead">Post a class, a small-group block, a workshop or a waitlist. Clients add their own details; you see full names, email, phone and deposits, while everyone else sees initials. You can add people by hand, tick off deposits, close a list or copy it out.</p>
+  <form id="listForm">
+    <label class="full">Title<input id="fTitle" required maxlength="80" placeholder="Saturday morning flow"></label>
+    <label>Type<select id="fKind"><option value="lift">Lift · strength</option><option value="pose">Pose · yoga and breath</option><option value="book">Book · private sessions</option><option value="host">Host · gatherings</option><option value="love">Love · community</option><option value="make">Make · creative workshops</option></select></label>
+    <label>When<input id="fWhen" maxlength="60" placeholder="Sat Dec 12, 9:00am"></label>
+    <label>Where<input id="fWhere" maxlength="60" placeholder="Tantara, 914 Pacific Ave"></label>
+    <label>Spots (blank for no limit)<input id="fSpots" type="number" min="1" max="500" inputmode="numeric"></label>
+    <label class="full">A line about it<textarea id="fBlurb" maxlength="280" placeholder="What to bring, who it's for…"></textarea></label>
+    <div class="row full"><button class="btn" type="submit" id="fSave">Post the list</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancel edit</button></div>
+  </form>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--faint);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:var(--soft)}
+</style>
+<footer><div class="wrap">
+  <span>Exhale with Erica · strength training, yoga and gatherings in San Francisco</span>
+  <span>Questions? exhalewitherica@gmail.com</span>
+</div></footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
