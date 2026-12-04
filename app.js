@@ -38,6 +38,7 @@ function joinForm(lid,full,forAdmin){
     <label>Email<input name="email" type="email" ${forAdmin?'':'required'} maxlength="80" autocomplete="${forAdmin?'off':'email'}" value="${esc(c.email)}"></label>
     <label>Phone<input name="phone" type="tel" ${forAdmin?'':'required'} maxlength="25" autocomplete="${forAdmin?'off':'tel'}" value="${esc(c.phone)}"></label>
     <label class="chk"><input type="checkbox" name="deposit"> ${forAdmin?'Deposit paid':"I've paid my deposit"}</label>
+    <label class="chk"><input type="checkbox" name="texts"> ${forAdmin?'OK to text updates':'Text me updates about this list'}</label>
     <label>${forAdmin?'Note (optional)':'Anything Erica should know? (optional)'}<input name="note" maxlength="120"></label>
     ${forAdmin?'':'<p class="fine">Only Erica sees your name, email and phone. Everyone else sees your initials.</p>'}
     <div class="row"><button class="btn" type="submit">${forAdmin?'Add to list':full?'Join the waitlist':'Add my name'}</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div></form>`;
@@ -56,7 +57,8 @@ function render(){
     if(!n)names=`<p class="empty">No names yet. Be the first.</p>`;
     else if(owner())names=`<ol class="roster">${ps.map((p,i)=>`<li class="${spots&&i>=spots?'wait':''}">
         <span class="who"><b>${i+1}. ${esc([p.first,p.last].join(' '))}</b>${wl(i)}
-        <small>${esc(p.email||'')}${p.email&&p.phone?' · ':''}${esc(p.phone||'')}</small>${p.note?`<small class="nt">“${esc(p.note)}”</small>`:''}</span>
+        <small>${esc(p.email||'')}${p.email&&p.phone?' · ':''}${esc(p.phone||'')}</small>${p.note?`<small class="nt">“${esc(p.note)}”</small>`:''}
+        <small class="tx">${p.textOk&&p.phone?`OK to text · <a href="${esc(smsLink(p,l))}">Text ${esc(p.first)}</a>`:'No texts'}</small></span>
         <label class="chk dep"><input type="checkbox" data-dep="${esc(p.id)}" ${p.deposit?'checked':''}> Deposit paid</label>
         <button class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.first)}">×</button></li>`).join('')}</ol>`;
     else names=`<ol class="names">${ps.map((p,i)=>{const own=mine.some(m=>m.id===p.id);return `<li class="${own?'me ':''}${spots&&i>=spots?'wait':''}"><span class="n">${own?'You · ':''}${esc(p.initials)}${wl(i)}</span></li>`}).join('')}</ol>`;
@@ -78,7 +80,8 @@ function render(){
 }
 
 async function act(fn,msg){if(busy)return;busy=true;document.body.classList.add('busy');try{await fn();await load()}catch(e){status(e.message&&e.message.length<120&&e.message!=='passcode'?e.message:(msg||'That did not save. Please try again.'));console.error(e)}finally{busy=false;document.body.classList.remove('busy')}}
-const readForm=f=>({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),deposit:f.deposit.checked,note:f.note.value.trim()});
+const readForm=f=>({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),deposit:f.deposit.checked,texts:f.texts.checked,note:f.note.value.trim()});
+const smsLink=(p,l)=>{const n=String(p.phone||'').replace(/[^\d+]/g,'');return 'sms:'+n+'?&body='+encodeURIComponent(`Hi ${p.first}, it's Erica from Exhale with Erica! Quick update about ${l.title}: `)};
 
 $('#lists').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
@@ -88,7 +91,7 @@ $('#lists').addEventListener('click',ev=>{
   else if(d.rm)act(()=>api('POST',{action:'remove',key,id:d.rm}));
   else if(d.add){const card=b.closest('.card'),ex=card.querySelector('[data-addname]');if(ex){ex.remove();return}
     const w=document.createElement('div');w.innerHTML=joinForm(d.add,false,true);b.parentElement.after(w.firstElementChild);card.querySelector('[data-addname] input').focus()}
-  else if(d.copy){const txt=people(d.copy).map((p,i)=>`${i+1}. ${p.first} ${p.last} | ${p.email||''} | ${p.phone||''} | Deposit: ${p.deposit?'yes':'no'}${p.note?` | ${p.note}`:''}`).join('\n')||'No names yet';
+  else if(d.copy){const txt=people(d.copy).map((p,i)=>`${i+1}. ${p.first} ${p.last} | ${p.email||''} | ${p.phone||''} | Deposit: ${p.deposit?'yes':'no'} | Texts OK: ${p.textOk?'yes':'no'}${p.note?` | ${p.note}`:''}`).join('\n')||'No names yet';
     navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(render,1500)},()=>status('Copy was blocked by the browser.'))}
   else if(d.edit){const l=lists.find(x=>x.id===d.edit);if(!l)return;editing=l.id;
     $('#fTitle').value=l.title||'';$('#fKind').value=KINDS[l.kind]?l.kind:'pose';$('#fWhen').value=l.when||'';$('#fWhere').value=l.where||'';$('#fSpots').value=l.spots||'';$('#fBlurb').value=l.blurb||'';
